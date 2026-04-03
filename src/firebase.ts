@@ -8,5 +8,8 @@ export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
 export const auth = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();
 
-export const signIn = () => signInWithPopup(auth, googleProvider);
+export const signIn = () => {
+  console.log('Attempting to sign in...');
+  return signInWithPopup(auth, googleProvider);
+};
 export const logOut = () => signOut(auth);

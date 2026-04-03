@@ -112,7 +112,7 @@ service cloud.firestore {
     }
 
     function isValidBill(data) {
-      return data.keys().hasOnly(['userId', 'name', 'amount', 'currency', 'dueDate', 'category', 'isPaid', 'frequency']) &&
+      return data.keys().hasOnly(['userId', 'name', 'amount', 'currency', 'dueDate', 'category', 'isPaid', 'frequency', 'createdAt', 'updatedAt']) &&
              data.keys().hasAll(['userId', 'name', 'amount', 'currency', 'dueDate', 'category', 'isPaid', 'frequency']) &&
              data.userId == request.auth.uid &&
              data.name is string && data.name.size() > 0 && data.name.size() < 100 &&
@@ -121,7 +121,9 @@ service cloud.firestore {
              data.dueDate is string &&
              data.category is string &&
              data.isPaid is bool &&
-             data.frequency in ['monthly', 'weekly', 'yearly', 'once'];
+             data.frequency in ['monthly', 'weekly', 'yearly', 'once'] &&
+             (data.createdAt == null || data.createdAt is string) &&
+             (data.updatedAt == null || data.updatedAt is string);
     }
 
     function areImmutableFieldsUnchanged(fields) {
@@ -174,7 +176,7 @@ service cloud.firestore {
     match /bills/{billId} {
       allow read: if isAuthenticated() && resource.data.userId == request.auth.uid;
       allow create: if isAuthenticated() && isValidBill(request.resource.data);
-      allow update: if isAuthenticated() && isDocOwner() && isValidBill(request.resource.data);
+      allow update: if isAuthenticated() && isDocOwner() && isValidBill(request.resource.data) && areImmutableFieldsUnchanged(['userId']);
       allow delete: if isAuthenticated() && isDocOwner();
     }
   }
