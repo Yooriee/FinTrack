@@ -77,14 +77,30 @@ export const TransactionList: React.FC<TransactionListProps> = ({ transactions, 
   const exportToPDF = () => {
     const doc = new jsPDF();
     
+    // Summary Calculations
+    const income = filteredTransactions.filter(t => t.type === 'income').reduce((acc, t) => acc + t.amount, 0);
+    const expense = filteredTransactions.filter(t => t.type === 'expense').reduce((acc, t) => acc + t.amount, 0);
+    const net = income - expense;
+
     // Add title
-    doc.setFontSize(18);
-    doc.text('FinTrack Neon - Transaction Report', 14, 22);
+    doc.setFontSize(20);
+    doc.setTextColor(0, 243, 255); // Neon Cyan
+    doc.text('FinTrack Neon Report', 14, 20);
     
     doc.setFontSize(11);
     doc.setTextColor(100);
-    doc.text(`Generated on: ${new Date().toLocaleString()}`, 14, 30);
+    doc.text(`Generated on: ${new Date().toLocaleString()}`, 14, 28);
     
+    // Add Summary Section
+    doc.setFontSize(14);
+    doc.setTextColor(0, 0, 0);
+    doc.text('Summary', 14, 40);
+    
+    doc.setFontSize(11);
+    doc.text(`Total Income: ${formatCurrency(income, currency)}`, 14, 48);
+    doc.text(`Total Expense: ${formatCurrency(expense, currency)}`, 14, 54);
+    doc.text(`Net Balance: ${formatCurrency(net, currency)}`, 14, 60);
+
     const tableColumn = ["Date", "Type", "Category", "Amount", "Note"];
     const tableRows = filteredTransactions.map(t => [
       new Date(t.date).toLocaleDateString(),
@@ -97,11 +113,14 @@ export const TransactionList: React.FC<TransactionListProps> = ({ transactions, 
     autoTable(doc, {
       head: [tableColumn],
       body: tableRows,
-      startY: 40,
-      theme: 'grid',
+      startY: 70,
+      theme: 'striped',
       headStyles: { fillColor: [0, 243, 255], textColor: [21, 21, 30], fontStyle: 'bold' },
-      alternateRowStyles: { fillColor: [245, 245, 245] },
-      margin: { top: 40 },
+      margin: { top: 70 },
+      didDrawPage: (data) => {
+        doc.setFontSize(10);
+        doc.text(`Page ${doc.getNumberOfPages()}`, data.settings.margin.left, doc.internal.pageSize.height - 10);
+      }
     });
 
     doc.save(`transactions_${new Date().toISOString().split('T')[0]}.pdf`);

@@ -10,15 +10,25 @@
   --color-neon-purple: #9d00ff;
   --color-neon-green: #39ff14;
   --color-dark-bg: #0a0a0f;
-  --color-dark-card: #15151e;
   
   --radius-2xl: 1.25rem;
   --radius-3xl: 1.75rem;
 }
 
 @layer base {
+  :root {
+    --bg: #f8f9fa;
+    --card: #ffffff;
+    --text: #111827;
+  }
+  .dark {
+    --bg: #0a0a0f;
+    --card: #15151e;
+    --text: #f3f4f6;
+  }
+
   body {
-    @apply bg-dark-bg text-gray-100 font-sans selection:bg-neon-cyan/30 antialiased;
+    @apply bg-[var(--bg)] text-[var(--text)] font-sans selection:bg-neon-cyan/30 antialiased overflow-x-hidden;
     background-image: 
       radial-gradient(circle at 50% 0%, rgba(157, 0, 255, 0.05) 0%, transparent 50%),
       radial-gradient(circle at 0% 100%, rgba(0, 243, 255, 0.05) 0%, transparent 50%);
@@ -32,7 +42,7 @@
 
 @layer components {
   .glass-card {
-    @apply bg-dark-card/40 backdrop-blur-xl border border-white/5 shadow-2xl;
+    @apply bg-[var(--card)]/80 backdrop-blur-xl border border-white/10 shadow-2xl;
   }
   
   .neon-border {
@@ -77,7 +87,7 @@
   width: 6px;
 }
 ::-webkit-scrollbar-track {
-  @apply bg-dark-bg;
+  @apply bg-[var(--bg)];
 }
 ::-webkit-scrollbar-thumb {
   @apply bg-white/10 rounded-full hover:bg-neon-cyan/40 transition-colors;

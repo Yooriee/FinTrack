@@ -15,6 +15,7 @@ import { formatCurrency, cn } from './lib/utils';
 import { Plus, Wallet, LogIn, Settings, Globe, Landmark, TrendingUp } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { NotificationCenter } from './components/NotificationCenter';
+import { AIChat } from './components/AIChat';
 import { PlaidLink } from './components/PlaidLink';
 import { addDoc, getDocs, limit } from 'firebase/firestore';
 import axios from 'axios';
@@ -373,6 +374,12 @@ export default function App() {
           </button>
           
           <p className="mt-6 text-xs text-gray-500">Secure authentication via Firebase Auth</p>
+          
+          {window.self !== window.top && (
+            <p className="mt-4 text-xs text-neon-pink font-bold">
+              If sign-in is not working, please <a href={window.location.href} target="_blank" rel="noopener noreferrer" className="underline">open in a new tab</a>.
+            </p>
+          )}
         </motion.div>
       </div>
     );
@@ -584,6 +591,7 @@ export default function App() {
           </div>
         )}
       </AnimatePresence>
+      <AIChat />
     </Layout>
   );
 }

@@ -4,11 +4,11 @@ import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, 
   PieChart, Pie, Cell, LineChart, Line, AreaChart, Area 
 } from 'recharts';
-import { ArrowUpRight, ArrowDownRight, Wallet, TrendingUp, Sparkles, RefreshCw, ChevronDown, ChevronUp } from 'lucide-react';
+import { ArrowUpRight, ArrowDownRight, Wallet, TrendingUp, Sparkles, RefreshCw, ChevronDown, ChevronUp, AlertTriangle, Lightbulb, PiggyBank } from 'lucide-react';
 import { formatCurrency, cn } from '../lib/utils';
 import { getCategoryIcon, getCategoryColor } from '../lib/icons';
 import { motion, AnimatePresence } from 'motion/react';
-import { generateSmartInsights } from '../services/geminiService';
+import { generateSmartInsights, Insight } from '../services/geminiService';
 import ReactMarkdown from 'react-markdown';
 
 interface DashboardProps {
@@ -21,7 +21,7 @@ interface DashboardProps {
 }
 
 export const Dashboard: React.FC<DashboardProps> = ({ transactions, accounts, currency, budgets, customCategories, exchangeRates }) => {
-  const [insights, setInsights] = useState<string | null>(null);
+  const [insights, setInsights] = useState<Insight[]>([]);
   const [loadingInsights, setLoadingInsights] = useState(false);
   const [isInsightsExpanded, setIsInsightsExpanded] = useState(true);
 
@@ -30,6 +30,16 @@ export const Dashboard: React.FC<DashboardProps> = ({ transactions, accounts, cu
     const rate = exchangeRates[fromCurrency];
     if (!rate) return amount; // Fallback if rate not found
     return amount / rate;
+  };
+
+  const getInsightIcon = (type: Insight['type']) => {
+    switch (type) {
+      case 'trend': return <TrendingUp className="w-6 h-6 text-neon-cyan" />;
+      case 'alert': return <AlertTriangle className="w-6 h-6 text-neon-pink" />;
+      case 'suggestion': return <Lightbulb className="w-6 h-6 text-neon-yellow" />;
+      case 'budget': return <PiggyBank className="w-6 h-6 text-neon-green" />;
+      default: return <Sparkles className="w-6 h-6 text-neon-purple" />;
+    }
   };
 
   const fetchInsights = async () => {
@@ -113,7 +123,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ transactions, accounts, cu
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="glass-card p-8 rounded-3xl relative overflow-hidden group border-neon-purple/20"
+        className="glass-card p-8 rounded-3xl relative overflow-hidden group border-neon-purple/20 hover:border-neon-purple/50 hover:shadow-[0_0_30px_rgba(157,0,255,0.15)] transition-all duration-300"
       >
         <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
           <Sparkles className="w-32 h-32 text-neon-purple" />
@@ -153,19 +163,33 @@ export const Dashboard: React.FC<DashboardProps> = ({ transactions, accounts, cu
               className="relative z-10 overflow-hidden"
             >
               {loadingInsights ? (
-                <div className="space-y-4 py-4">
-                  <div className="h-4 bg-white/5 rounded-full w-full animate-pulse" />
-                  <div className="h-4 bg-white/5 rounded-full w-5/6 animate-pulse" />
-                  <div className="h-4 bg-white/5 rounded-full w-4/6 animate-pulse" />
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 py-4">
+                  {[1, 2, 3, 4].map(i => (
+                    <div key={i} className="h-32 bg-white/5 rounded-2xl animate-pulse" />
+                  ))}
                 </div>
               ) : (
-                <div className="prose prose-invert prose-sm max-w-none text-gray-300 py-4 leading-relaxed">
-                  {insights ? (
-                    <div className="markdown-body">
-                      <ReactMarkdown>{insights}</ReactMarkdown>
-                    </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 py-4">
+                  {insights.length > 0 ? (
+                    insights.map((insight, i) => (
+                      <motion.div
+                        key={i}
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: i * 0.1 }}
+                        className="bg-dark-card/50 border border-white/5 p-5 rounded-2xl hover:border-neon-purple/30 transition-all"
+                      >
+                        <div className="flex items-center gap-3 mb-3">
+                          <div className="p-2 bg-white/5 rounded-xl">
+                            {getInsightIcon(insight.type)}
+                          </div>
+                          <h4 className="font-bold text-white tracking-tight">{insight.title}</h4>
+                        </div>
+                        <p className="text-sm text-gray-400 leading-relaxed">{insight.content}</p>
+                      </motion.div>
+                    ))
                   ) : (
-                    <p className="italic text-gray-500 text-center py-8">No insights generated yet. Click refresh to analyze your spending.</p>
+                    <p className="italic text-gray-500 text-center py-8 col-span-full">No insights generated yet. Click refresh to analyze your spending.</p>
                   )}
                 </div>
               )}
@@ -199,7 +223,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ transactions, accounts, cu
               </div>
             </div>
           </div>
-          <div className="h-[350px] w-full">
+          <div className="h-[250px] md:h-[350px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={monthlyData}>
                 <defs>

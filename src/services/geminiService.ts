@@ -1,4 +1,4 @@
-import { GoogleGenAI } from "@google/genai";
+import { GoogleGenAI, Type } from "@google/genai";
 import { Transaction, Budget } from "../types";
 
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY || "" });
@@ -40,7 +40,13 @@ export const generateSpendingInsights = async (transactions: Transaction[]) => {
   }
 };
 
-export const generateSmartInsights = async (currentTransactions: Transaction[], previousTransactions: Transaction[], budgets: Budget[]) => {
+export interface Insight {
+  type: 'trend' | 'alert' | 'suggestion' | 'budget';
+  title: string;
+  content: string;
+}
+
+export const generateSmartInsights = async (currentTransactions: Transaction[], previousTransactions: Transaction[], budgets: Budget[]): Promise<Insight[]> => {
   const currentTotal = currentTransactions.reduce((acc, t) => acc + (t.type === 'expense' ? t.amount : 0), 0);
   const previousTotal = previousTransactions.reduce((acc, t) => acc + (t.type === 'expense' ? t.amount : 0), 0);
   
@@ -69,21 +75,33 @@ export const generateSmartInsights = async (currentTransactions: Transaction[], 
     Category Breakdown (Current): ${JSON.stringify(categoryTrends)}
     Category Breakdown (Previous): ${JSON.stringify(prevCategoryTrends)}
     Budgets: ${JSON.stringify(budgets)}
-    
-    Format the response in clean Markdown with emojis.`;
+    `;
 
   try {
     const response = await ai.models.generateContent({
       model: "gemini-3-flash-preview",
       contents: prompt,
       config: {
-        systemInstruction: "You are a world-class financial analyst. Provide deep insights into spending trends and actionable saving advice.",
-      }
+        systemInstruction: "You are a world-class financial analyst. Provide deep insights into spending trends and actionable saving advice. Return the response as a JSON array of objects with 'type' (trend, alert, suggestion, budget), 'title', and 'content' fields.",
+        responseMimeType: "application/json",
+        responseSchema: {
+          type: Type.ARRAY,
+          items: {
+            type: Type.OBJECT,
+            properties: {
+              type: { type: Type.STRING, enum: ['trend', 'alert', 'suggestion', 'budget'] },
+              title: { type: Type.STRING },
+              content: { type: Type.STRING },
+            },
+            required: ['type', 'title', 'content'],
+          },
+        },
+      },
     });
 
-    return response.text || "Unable to generate smart insights at this time.";
+    return JSON.parse(response.text || "[]") as Insight[];
   } catch (error) {
     console.error("Error generating smart insights:", error);
-    return "Our AI advisor is currently unavailable. Please try again later.";
+    return [];
   }
 };

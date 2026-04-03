@@ -12,23 +12,28 @@ interface PlaidLinkProps {
 export const PlaidLink: React.FC<PlaidLinkProps> = ({ onSuccess }) => {
   const [linkToken, setLinkToken] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const generateToken = useCallback(async () => {
     if (!auth.currentUser) return;
     setLoading(true);
+    setError(null);
     try {
       const response = await axios.post('/api/create_link_token', {
         userId: auth.currentUser.uid,
       });
       setLinkToken(response.data.link_token);
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error generating link token:', error);
+      setError('Failed to initialize bank connection. Please try again.');
     } finally {
       setLoading(false);
     }
   }, []);
 
   const handleOnSuccess = useCallback<PlaidLinkOnSuccess>(async (public_token, metadata) => {
+    setLoading(true);
+    setError(null);
     try {
       const response = await axios.post('/api/exchange_public_token', {
         public_token,
@@ -49,8 +54,11 @@ export const PlaidLink: React.FC<PlaidLinkProps> = ({ onSuccess }) => {
       }
       
       if (onSuccess) onSuccess();
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error exchanging public token:', error);
+      setError('Failed to link bank account. Please try again.');
+    } finally {
+      setLoading(false);
     }
   }, [onSuccess]);
 
@@ -68,17 +76,22 @@ export const PlaidLink: React.FC<PlaidLinkProps> = ({ onSuccess }) => {
   }, [linkToken, open]);
 
   return (
-    <button
-      onClick={generateToken}
-      disabled={loading}
-      className="flex items-center gap-2 px-4 py-2 rounded-xl bg-neon-cyan/10 border border-neon-cyan/30 text-neon-cyan hover:bg-neon-cyan/20 transition-all font-medium"
-    >
-      {loading ? (
-        <RefreshCw className="w-4 h-4 animate-spin" />
-      ) : (
-        <Landmark className="w-4 h-4" />
+    <div className="flex flex-col gap-2">
+      <button
+        onClick={generateToken}
+        disabled={loading}
+        className="flex items-center gap-2 px-4 py-2 rounded-xl bg-neon-cyan/10 border border-neon-cyan/30 text-neon-cyan hover:bg-neon-cyan/20 transition-all font-medium disabled:opacity-50"
+      >
+        {loading ? (
+          <RefreshCw className="w-4 h-4 animate-spin" />
+        ) : (
+          <Landmark className="w-4 h-4" />
+        )}
+        {loading ? 'Connecting...' : 'Link Bank Account'}
+      </button>
+      {error && (
+        <p className="text-xs text-neon-pink font-bold">{error}</p>
       )}
-      Link Bank Account
-    </button>
+    </div>
   );
 };
