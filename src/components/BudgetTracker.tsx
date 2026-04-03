@@ -170,46 +170,49 @@ export const BudgetTracker: React.FC<BudgetTrackerProps> = ({ transactions, budg
           </button>
         </div>
 
-        {showAdd && (
-          <motion.form
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            onSubmit={handleAddBudget}
-            className="bg-dark-card p-6 rounded-2xl border border-white/10 grid grid-cols-1 md:grid-cols-3 gap-4 items-end shadow-xl"
-          >
-            <div className="space-y-2">
-              <label className="text-xs font-medium text-gray-400 uppercase tracking-wider">Category</label>
-              <select
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                className="w-full bg-white/5 border border-white/10 rounded-xl py-2.5 px-4 focus:outline-none focus:border-neon-cyan transition-colors"
-              >
-                {PREDEFINED_CATEGORIES.expense.map(cat => (
-                  <option key={cat} value={cat} className="bg-dark-card">{cat}</option>
-                ))}
-              </select>
-            </div>
-            <div className="space-y-2">
-              <label className="text-xs font-medium text-gray-400 uppercase tracking-wider">Monthly Limit</label>
-              <input
-                type="number"
-                required
-                value={limit}
-                onChange={(e) => setLimit(e.target.value)}
-                placeholder="0.00"
-                className="w-full bg-white/5 border border-white/10 rounded-xl py-2.5 px-4 focus:outline-none focus:border-neon-cyan transition-colors"
-              />
-            </div>
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full py-2.5 rounded-xl bg-neon-cyan text-dark-bg font-bold hover:bg-neon-cyan/80 transition-all disabled:opacity-50"
+        <AnimatePresence>
+          {showAdd && (
+            <motion.form
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.3, ease: "easeInOut" }}
+              onSubmit={handleAddBudget}
+              className="bg-dark-card p-6 rounded-2xl border border-white/10 grid grid-cols-1 md:grid-cols-3 gap-4 items-end shadow-xl overflow-hidden"
             >
-              {loading ? 'Saving...' : 'Save Budget'}
-            </button>
-          </motion.form>
-        )}
+              <div className="space-y-2">
+                <label className="text-xs font-medium text-gray-400 uppercase tracking-wider">Category</label>
+                <select
+                  value={category}
+                  onChange={(e) => setCategory(e.target.value)}
+                  className="w-full bg-white/5 border border-white/10 rounded-xl py-2.5 px-4 focus:outline-none focus:border-neon-cyan transition-colors"
+                >
+                  {PREDEFINED_CATEGORIES.expense.map(cat => (
+                    <option key={cat} value={cat} className="bg-dark-card">{cat}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="space-y-2">
+                <label className="text-xs font-medium text-gray-400 uppercase tracking-wider">Monthly Limit</label>
+                <input
+                  type="number"
+                  required
+                  value={limit}
+                  onChange={(e) => setLimit(e.target.value)}
+                  placeholder="0.00"
+                  className="w-full bg-white/5 border border-white/10 rounded-xl py-2.5 px-4 focus:outline-none focus:border-neon-cyan transition-colors"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full py-2.5 rounded-xl bg-neon-cyan text-dark-bg font-bold hover:bg-neon-cyan/80 transition-all disabled:opacity-50"
+              >
+                {loading ? 'Saving...' : 'Save Budget'}
+              </button>
+            </motion.form>
+          )}
+        </AnimatePresence>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {budgetStats.map((budget, i) => (
@@ -298,67 +301,70 @@ export const BudgetTracker: React.FC<BudgetTrackerProps> = ({ transactions, budg
           </button>
         </div>
 
-        {showAddBill && (
-          <motion.form
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            onSubmit={handleAddBill}
-            className="bg-dark-card p-6 rounded-2xl border border-white/10 grid grid-cols-1 md:grid-cols-5 gap-4 items-end shadow-xl"
-          >
-            <div className="space-y-2">
-              <label className="text-xs font-medium text-gray-400 uppercase tracking-wider">Bill Name</label>
-              <input
-                type="text"
-                required
-                value={billName}
-                onChange={(e) => setBillName(e.target.value)}
-                placeholder="Netflix, Rent, etc."
-                className="w-full bg-white/5 border border-white/10 rounded-xl py-2.5 px-4 focus:outline-none focus:border-neon-purple transition-colors"
-              />
-            </div>
-            <div className="space-y-2">
-              <label className="text-xs font-medium text-gray-400 uppercase tracking-wider">Currency</label>
-              <select
-                value={billCurrency}
-                onChange={(e) => setBillCurrency(e.target.value)}
-                className="w-full bg-white/5 border border-white/10 rounded-xl py-2.5 px-4 focus:outline-none focus:border-neon-purple transition-colors appearance-none text-sm"
-              >
-                {CURRENCIES.map(c => (
-                  <option key={c.code} value={c.code} className="bg-dark-card">{c.code} ({c.symbol})</option>
-                ))}
-              </select>
-            </div>
-            <div className="space-y-2">
-              <label className="text-xs font-medium text-gray-400 uppercase tracking-wider">Amount</label>
-              <input
-                type="number"
-                required
-                value={billAmount}
-                onChange={(e) => setBillAmount(e.target.value)}
-                placeholder="0.00"
-                className="w-full bg-white/5 border border-white/10 rounded-xl py-2.5 px-4 focus:outline-none focus:border-neon-purple transition-colors"
-              />
-            </div>
-            <div className="space-y-2">
-              <label className="text-xs font-medium text-gray-400 uppercase tracking-wider">Due Date</label>
-              <input
-                type="date"
-                required
-                value={billDueDate}
-                onChange={(e) => setBillDueDate(e.target.value)}
-                className="w-full bg-white/5 border border-white/10 rounded-xl py-2.5 px-4 focus:outline-none focus:border-neon-purple transition-colors"
-              />
-            </div>
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full py-2.5 rounded-xl bg-neon-purple text-white font-bold hover:bg-neon-purple/80 transition-all disabled:opacity-50"
+        <AnimatePresence>
+          {showAddBill && (
+            <motion.form
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.3, ease: "easeInOut" }}
+              onSubmit={handleAddBill}
+              className="bg-dark-card p-6 rounded-2xl border border-white/10 grid grid-cols-1 md:grid-cols-5 gap-4 items-end shadow-xl overflow-hidden"
             >
-              {loading ? 'Saving...' : 'Add Bill'}
-            </button>
-          </motion.form>
-        )}
+              <div className="space-y-2">
+                <label className="text-xs font-medium text-gray-400 uppercase tracking-wider">Bill Name</label>
+                <input
+                  type="text"
+                  required
+                  value={billName}
+                  onChange={(e) => setBillName(e.target.value)}
+                  placeholder="Netflix, Rent, etc."
+                  className="w-full bg-white/5 border border-white/10 rounded-xl py-2.5 px-4 focus:outline-none focus:border-neon-purple transition-colors"
+                />
+              </div>
+              <div className="space-y-2">
+                <label className="text-xs font-medium text-gray-400 uppercase tracking-wider">Currency</label>
+                <select
+                  value={billCurrency}
+                  onChange={(e) => setBillCurrency(e.target.value)}
+                  className="w-full bg-white/5 border border-white/10 rounded-xl py-2.5 px-4 focus:outline-none focus:border-neon-purple transition-colors appearance-none text-sm"
+                >
+                  {CURRENCIES.map(c => (
+                    <option key={c.code} value={c.code} className="bg-dark-card">{c.code} ({c.symbol})</option>
+                  ))}
+                </select>
+              </div>
+              <div className="space-y-2">
+                <label className="text-xs font-medium text-gray-400 uppercase tracking-wider">Amount</label>
+                <input
+                  type="number"
+                  required
+                  value={billAmount}
+                  onChange={(e) => setBillAmount(e.target.value)}
+                  placeholder="0.00"
+                  className="w-full bg-white/5 border border-white/10 rounded-xl py-2.5 px-4 focus:outline-none focus:border-neon-purple transition-colors"
+                />
+              </div>
+              <div className="space-y-2">
+                <label className="text-xs font-medium text-gray-400 uppercase tracking-wider">Due Date</label>
+                <input
+                  type="date"
+                  required
+                  value={billDueDate}
+                  onChange={(e) => setBillDueDate(e.target.value)}
+                  className="w-full bg-white/5 border border-white/10 rounded-xl py-2.5 px-4 focus:outline-none focus:border-neon-purple transition-colors"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full py-2.5 rounded-xl bg-neon-purple text-white font-bold hover:bg-neon-purple/80 transition-all disabled:opacity-50"
+              >
+                {loading ? 'Saving...' : 'Add Bill'}
+              </button>
+            </motion.form>
+          )}
+        </AnimatePresence>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           <AnimatePresence mode="popLayout">
