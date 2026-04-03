@@ -1,0 +1,5 @@
+{
+  "name": "FinTrack Neon",
+  "description": "Advanced finance tracker with Plaid bank integration, AI-powered smart insights, real-time budget notifications, and multi-currency support.",
+  "requestFramePermissions": []
+}
