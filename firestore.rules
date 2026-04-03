@@ -77,16 +77,18 @@ service cloud.firestore {
     }
 
     function isValidTransaction(data) {
-      return data.keys().hasOnly(['userId', 'accountId', 'amount', 'type', 'category', 'date', 'note', 'createdAt', 'updatedAt']) &&
-             data.keys().hasAll(['userId', 'accountId', 'amount', 'type', 'category', 'date']) &&
+      return data.keys().hasOnly(['userId', 'accountId', 'amount', 'currency', 'type', 'category', 'date', 'note', 'createdAt', 'updatedAt']) &&
+             data.keys().hasAll(['userId', 'accountId', 'amount', 'currency', 'type', 'category', 'date']) &&
              data.userId == request.auth.uid &&
              data.accountId is string &&
              data.amount is number && data.amount > 0 &&
+             data.currency is string &&
              data.type in ['income', 'expense'] &&
              data.category is string && data.category.size() > 0 && data.category.size() < 50 &&
              data.date is string &&
              (data.note == null || (data.note is string && data.note.size() < 500)) &&
-             (data.createdAt == null || data.createdAt is string);
+             (data.createdAt == null || data.createdAt is string) &&
+             (data.updatedAt == null || data.updatedAt is string);
     }
 
     function isValidBudget(data) {
@@ -110,15 +112,20 @@ service cloud.firestore {
     }
 
     function isValidBill(data) {
-      return data.keys().hasOnly(['userId', 'name', 'amount', 'dueDate', 'category', 'isPaid', 'frequency']) &&
-             data.keys().hasAll(['userId', 'name', 'amount', 'dueDate', 'category', 'isPaid', 'frequency']) &&
+      return data.keys().hasOnly(['userId', 'name', 'amount', 'currency', 'dueDate', 'category', 'isPaid', 'frequency']) &&
+             data.keys().hasAll(['userId', 'name', 'amount', 'currency', 'dueDate', 'category', 'isPaid', 'frequency']) &&
              data.userId == request.auth.uid &&
              data.name is string && data.name.size() > 0 && data.name.size() < 100 &&
              data.amount is number && data.amount > 0 &&
+             data.currency is string &&
              data.dueDate is string &&
              data.category is string &&
              data.isPaid is bool &&
              data.frequency in ['monthly', 'weekly', 'yearly', 'once'];
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
     }
 
     // Rules
@@ -146,7 +153,7 @@ service cloud.firestore {
     match /transactions/{transactionId} {
       allow read: if isAuthenticated() && resource.data.userId == request.auth.uid;
       allow create: if isAuthenticated() && isValidTransaction(request.resource.data);
-      allow update: if isAuthenticated() && isDocOwner() && isValidTransaction(request.resource.data);
+      allow update: if isAuthenticated() && isDocOwner() && isValidTransaction(request.resource.data) && areImmutableFieldsUnchanged(['createdAt', 'userId']);
       allow delete: if isAuthenticated() && isDocOwner();
     }
 

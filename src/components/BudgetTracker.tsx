@@ -174,6 +174,7 @@ export const BudgetTracker: React.FC<BudgetTrackerProps> = ({ transactions, budg
           <motion.form
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
             onSubmit={handleAddBudget}
             className="bg-dark-card p-6 rounded-2xl border border-white/10 grid grid-cols-1 md:grid-cols-3 gap-4 items-end shadow-xl"
           >
@@ -301,6 +302,7 @@ export const BudgetTracker: React.FC<BudgetTrackerProps> = ({ transactions, budg
           <motion.form
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
             onSubmit={handleAddBill}
             className="bg-dark-card p-6 rounded-2xl border border-white/10 grid grid-cols-1 md:grid-cols-5 gap-4 items-end shadow-xl"
           >
