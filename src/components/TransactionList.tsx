@@ -79,7 +79,7 @@ export const TransactionList: React.FC<TransactionListProps> = ({ transactions, 
     
     // Add title
     doc.setFontSize(18);
-    doc.text('FinTrack Neon - Transaction Report', 14, 22);
+    doc.text('FinTrack App - Transaction Report', 14, 22);
     
     doc.setFontSize(11);
     doc.setTextColor(100);

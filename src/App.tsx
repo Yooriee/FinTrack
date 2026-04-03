@@ -361,8 +361,8 @@ export default function App() {
           <div className="w-20 h-20 bg-neon-cyan/10 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-lg shadow-neon-cyan/10">
             <Wallet className="w-10 h-10 text-neon-cyan" />
           </div>
-          <h1 className="text-3xl font-bold mb-2 neon-text-cyan tracking-tighter">FINTRACK NEON</h1>
-          <p className="text-gray-400 mb-8">Take control of your finances with real-time analytics and a sleek neon interface.</p>
+          <h1 className="text-3xl font-bold mb-2 neon-text-cyan tracking-tighter">FINTRACK APP</h1>
+          <p className="text-gray-400 mb-8">Take control of your finances with real-time analytics.</p>
           
           <button
             onClick={() => import('./firebase').then(f => f.signIn())}
